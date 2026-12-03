@@ -1,11 +1,14 @@
 import { Logo888 } from "@/components/brand/Logo888";
+import { HeroPitch } from "@/components/home/HeroPitch";
 
 /**
  * 1. ファーストビュー
  *
- * 漫画のコマ割りを奥行きに置き換えたトンネル。
- * 読み込んだ直後は何も無く、スクロールを始めるとコマが奥から
- * 一枚ずつ手前へ流れてくる。抜けた先で公式ロゴが大きく着地する。
+ * 前半は投球の3コマ（HeroPitch）。横視点で向かい合い、ピッチャー視点で
+ * 投げ、打たれる。その打球を視点が追いかける形で、後半のトンネルに入る。
+ *
+ * 後半は漫画のコマ割りを奥行きに置き換えたトンネル。
+ * コマが奥から一枚ずつ手前へ流れてきて、抜けた先で公式ロゴが大きく着地する。
  *
  * ロゴが吹き出しで、社名は「8を連打して拍手する」＝パチパチパチ。
  * 漫画の語彙はこの会社の母語なので、借りものにならない。
@@ -91,6 +94,9 @@ export function HeroStage() {
       <div className="stage__pin">
         <div className="focus focus--spin" aria-hidden="true" />
 
+        {/* 前半。トンネルに入る前の投球。--p の 0→0.28 を使う */}
+        <HeroPitch />
+
         <div className="corridor">
           {KOMA.map((k) => (
             <article
@@ -119,6 +125,7 @@ export function HeroStage() {
             </article>
           ))}
         </div>
+
 
         <div className="stage__copy">
           {/* 締めは公式ロゴを大きく。ロゴ自体が吹き出しなので、

@@ -9,6 +9,7 @@ import "@/styles/motion.css";
 import "@/styles/layout.css";
 import "@/styles/comic.css";
 import "@/styles/stage.css";
+import "@/styles/pitch.css";
 import "@/styles/home.css";
 
 /**

@@ -40,13 +40,16 @@
 
 /* ---------- 集中線 ----------
    comic.css の .focus をここで動かす。
-   トンネルの速度線を兼ねるので、進んでいるあいだは消さずに少し強める。 */
-.stage .focus {
+   トンネルの速度線を兼ねるので、進んでいるあいだは消さずに少し強める。
+
+   直下の1枚だけを狙う。コマの中（ピッチャー視点）にも .focus がいるので、
+   .stage .focus と書くとそちらまで巻き込む。 */
+.stage__pin > .focus {
   z-index: 0;
   transform-origin: 50% 46%;
-  scale: calc(1 + var(--p) * 0.5);
-  /* 進むほど濃くする。吹き出しが着地する瞬間が一番強い */
-  opacity: calc(0.09 + var(--p) * 0.09);
+  scale: calc(1 + var(--pt) * 0.5);
+  /* 進むほど濃くする。ロゴが着地する瞬間が一番強い */
+  opacity: calc(0.09 + var(--pt) * 0.09);
 }
 
 /* ---------- 奥行きのトンネル ----------
@@ -68,11 +71,12 @@
   top: 44%;
   width: clamp(190px, 33vmin, 400px);
 
-  /* 奥に等間隔で置き、--p で手前に引き寄せる。
-     --koma-start のぶん全体を奥へ下げてあるので、読み込んだ直後は1枚も見えない。 */
+  /* 奥に等間隔で置き、--pt で手前に引き寄せる。
+     --pt は投球の幕（pitch.css）が終わってからの進捗を 0→1 に伸ばしたもの。
+     --koma-start のぶん全体を奥へ下げてあるので、--pt:0 では1枚も見えない。 */
   --z: calc(
     (var(--koma-start) + var(--i) * var(--koma-gap)) * -1 +
-      (var(--p) * var(--koma-travel))
+      (var(--pt) * var(--koma-travel))
   );
 
   /* min() でカメラ面より手前に行かせない。ここを外すと投影倍率が発散する。
@@ -177,7 +181,7 @@
    コマのセリフが担う。h1 は DOM の先頭にあるので、
    読み上げとクローラには最初から届く。 */
 .stage__copy {
-  --land: clamp(0, calc((var(--p) - var(--land-at)) * var(--land-span)), 1);
+  --land: clamp(0, calc((var(--pt) - var(--land-at)) * var(--land-span)), 1);
 
   position: relative;
   grid-area: 1 / 1;
@@ -248,9 +252,9 @@
   letter-spacing: 0.32em;
   font-weight: 700;
   color: var(--ink-2);
-  /* 読み込み直後はコマも見出しも出ていないので、ここが唯一の手がかりになる。
-     動き出したら早めに引く */
-  opacity: clamp(0, calc(1 - var(--p) * 6), 1);
+  /* 投球の幕が始まったら引く。--p ではなく --pa（横視点の幕）で測る。
+     ステージ全体が長くなったので、--p で測ると引くのが遅れる */
+  opacity: clamp(0, calc(1 - var(--pa) * 1.6), 1);
   display: grid;
   justify-items: center;
   gap: 10px;
@@ -433,8 +437,11 @@
   height: auto;
 }
 
+/* 重ねるのをやめて DOM の順（投球 → トンネル → 締め）に流す。
+   grid のままだと .stage__copy の grid-area:1/1 が先頭を占めて順序が崩れる */
 .no-js .stage__pin {
   position: static;
+  display: block;
   height: auto;
   min-height: 68vh;
   padding-block: clamp(72px, 14vh, 160px);
@@ -476,8 +483,10 @@
     height: auto;
   }
 
+  /* 重ねるのをやめて DOM の順（投球 → トンネル → 締め）に流す */
   .stage__pin {
     position: static;
+    display: block;
     height: auto;
     min-height: 68vh;
     padding-block: clamp(72px, 14vh, 160px);

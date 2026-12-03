@@ -1,0 +1,224 @@
+/* ===========================================================
+   ファーストビューの前半：1球を追いかけてトンネルに入るまで
+
+   コマ割りは2つ。中身はパラパラ漫画で、絵を3枚ずつめくる。
+     1コマ目  ピッチャーの真後ろ（A1 セット → A2 振りかぶり → A3 リリース）
+     2コマ目  打者に寄る（B1 呼び込む → B2 インパクト → B3 振り抜き）
+     → その球を追いかける形で、既存のトンネル（stage.css）へ
+
+   絵は人物だけを切り抜いた透過画像（public/assets/hero/）。
+   背景は捨ててあるので、コマの中の地は白のまま。人物には白フチと黒フチが
+   焼き込んであり、白い地の上でも輪郭が立つ。
+
+   ボール・衝突マークは絵の中に描かれているので、CSSで重ねていたもの
+   （.pitch__ball / .pitch__impact / .pitch__focus）は全部外した。
+
+   ここも --p 1本しか読まない。幕の切り替えは --p を割った 0→1 の
+   小さい進捗（--pa 〜 --pd）で持ち、JSは1行も増やしていない。
+   =========================================================== */
+
+.stage {
+  /* --- 幕割り（--p 上の位置と、それを 0→1 に伸ばす倍率） --- */
+
+  /* 0.00→0.14　前半。投手の6枚 */
+  --pa: clamp(0, calc(var(--p) * 7.14), 1);
+  /* 0.14→0.25　後半。打者の7枚 */
+  --pb: clamp(0, calc((var(--p) - 0.14) * 9.09), 1);
+  /* 0.25→0.29　視点が振り向いて打球を追う */
+  --pd: clamp(0, calc((var(--p) - 0.25) * 25), 1);
+  /* 0.25→0.33　効果線。幕が抜けてからトンネルの1枚目が濃くなるまでの
+     あいだが白く空くので、そこを速度線で埋める。--pd より長く取る */
+  --pw: clamp(0, calc((var(--p) - 0.25) * 12.5), 1);
+
+  /* 0.23→1.00　ここから先が既存のトンネル。
+     振り向きと重ねているのが要点。前は 0.28 から始めていて、
+     幕が抜けてから最初のコマが来るまでに真っ白な画面が
+     30vh ぶん空いていた（そこに浮いていたのが消失点の白球）。
+     いまは幕がまだ飛んでいるあいだにトンネルの奥が開き始める。 */
+  --pt: clamp(0, calc((var(--p) - 0.23) * 1.2987), 1);
+
+  /* 絵を置く幅。枠を引かないので、これがそのまま絵の大きさになる。
+     元絵は1コマ325pxしかないので上限では引き伸ばしになる
+     （要：高解像度のシートで差し替え） */
+  --side-w: min(900px, 94vw, 196vh);
+  --pov-w: min(940px, 96vw, 205vh);
+}
+
+.pitch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* ---------- コマ ----------
+   枠は引かない。人物に白フチと黒フチが焼き込んであるので、枠まで足すと
+   線が二重になって画面が重くなる。ここは絵を置く場所を決めるだけの箱。
+
+   2枚を同じマスに重ねて、前のコマが消えると同時に次のコマが出る
+   ＝ページをめくった状態にする。 */
+.pitch__side,
+.pitch__pov {
+  grid-area: 1 / 1;
+  position: relative;
+}
+
+/* 大きさは幅だけで決める。max-height で頭を押さえると aspect-ratio が崩れて
+   絵が伸びる。高さの上限も vh 換算の幅で書く。 */
+
+/* 前半。投げ終わりに向かって少しだけ寄る */
+.pitch__side {
+  width: var(--side-w);
+  aspect-ratio: 325 / 228;
+  scale: calc(1 + var(--pa) * 0.08);
+  /* 幕の終わりでだけ抜ける。次の幕は 0.134 から立ち上げてあるので、
+     こちらが落ち始める 0.138 にはもう不透明になっている。
+     両方が中途半端になる瞬間を作らない */
+  opacity: clamp(0, calc((0.142 - var(--p)) * 250), 1);
+}
+
+/* 後半。打者に寄っていき、最後は視点が振り向きながら通り抜ける */
+.pitch__pov {
+  width: var(--pov-w);
+  aspect-ratio: 325 / 228;
+  translate: calc(var(--pd) * -18%) calc(var(--pd) * 5%);
+  rotate: calc(var(--pd) * -7deg);
+  scale: calc(0.94 + var(--pb) * 0.16 + var(--pd) * 2.4);
+  opacity: clamp(
+    0,
+    min(calc((var(--p) - 0.134) * 250), calc(1 - var(--pd))),
+    1
+  );
+}
+
+/* 幕の中の絵。同じ場所に重ねて、--p で1枚だけ出す */
+.pf-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.pf-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 人物だけの透過画像なので、cover で端を切ると人が欠ける */
+  object-fit: contain;
+}
+
+
+
+
+/* ---------- コマ送り ----------
+   1枚ずつ「その瞬間の絵」なので、あいだを補間しない。
+   --in から --out のあいだだけ出し、両端では瞬時に入れ替える。
+   500倍しているので切り替えに使う --p の幅は 0.002（約1.3vh）＝ほぼカット。
+
+   この式のおかげで打ち消しの指定が要らない。
+   JS無効（--p:0）なら A1 と B1、reduced-motion（--p:1）なら A3 と B3 が
+   そのまま静止画として残る。 */
+.pf-frame {
+  opacity: clamp(
+    0,
+    min(
+      calc((var(--p) - var(--in)) * 500),
+      calc((var(--out) - var(--p)) * 500)
+    ),
+    1
+  );
+}
+
+/* ---------- 視点が振り向く ----------
+   打球を追いかけるために視点が回る。その1瞬だけ効果線を全面に流す。 */
+.pitch__whip {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--ink) 0 1px,
+    transparent 1px 6px
+  );
+  opacity: calc(var(--pw) * (1 - var(--pw)) * 1.9);
+}
+
+/* ---------- 打ち消し ----------
+   動きは止めるが、絵は消さない（漫画の見せ方そのものが本体なので）。
+   2コマを並べ直して、静止した1ページとして読める形にする。 */
+
+.no-js .pitch,
+.no-js .pitch__side,
+.no-js .pitch__pov {
+  position: static;
+}
+
+.no-js .pitch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(24px, 5vw, 44px) var(--gutter) 0;
+  /* コマの中身が全部 position:absolute なので、これが無いと
+     幅を内容から決めようとして 168px まで縮む */
+  width: 100%;
+}
+
+.no-js .pitch__side {
+  width: min(520px, 100%);
+  scale: 1;
+  opacity: 1;
+}
+
+.no-js .pitch__pov {
+  width: min(340px, 100%);
+  translate: 0 0;
+  rotate: 0deg;
+  scale: 1;
+  opacity: 1;
+}
+
+.no-js .pitch__whip {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch,
+  .pitch__side,
+  .pitch__pov {
+    position: static;
+  }
+
+  .pitch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: clamp(24px, 5vw, 44px) var(--gutter) 0;
+    /* コマの中身が全部 position:absolute なので、これが無いと
+       幅を内容から決めようとして 168px まで縮む */
+    width: 100%;
+  }
+
+  .pitch__side {
+    width: min(520px, 100%);
+    scale: 1;
+    opacity: 1;
+  }
+
+  .pitch__pov {
+    width: min(340px, 100%);
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+    opacity: 1;
+  }
+
+  .pitch__whip {
+    display: none;
+  }
+}
