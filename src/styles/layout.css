@@ -83,6 +83,13 @@
 
 .site-foot dd {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-foot dd a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* 社名の由来。ここは文字どおり「パチパチ」の説明なので吹き出しにする。

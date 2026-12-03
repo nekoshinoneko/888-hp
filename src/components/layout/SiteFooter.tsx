@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 import { reveal } from "@/components/motion/reveal";
-import { companyProfile } from "@/content/site";
+import { companyProfile, siteConfig } from "@/content/site";
 
 /**
  * フッター：会社概要＋社名の由来（トップページ構成 8）。
@@ -19,9 +19,25 @@ export function SiteFooter() {
             {companyProfile.map((row) => (
               <Fragment key={row.label}>
                 <dt>{row.label}</dt>
-                <dd className={row.tbd ? "tbd" : undefined}>{row.value}</dd>
+                <dd>{row.value}</dd>
               </Fragment>
             ))}
+            <dt>公式X</dt>
+            <dd>
+              <a href={siteConfig.x} target="_blank" rel="noopener noreferrer">
+                x.com/888_inc
+              </a>
+            </dd>
+            <dt>代表のX</dt>
+            <dd>
+              <a
+                href={siteConfig.founderX}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                x.com/HaruyaShinohara
+              </a>
+            </dd>
           </dl>
         </div>
 

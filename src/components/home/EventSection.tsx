@@ -1,43 +1,46 @@
 import { RuledHeading } from "@/components/layout/RuledHeading";
 import { reveal } from "@/components/motion/reveal";
-import { mediaUrl } from "@/content/site";
+import { asset, mediaUrl } from "@/content/site";
 
 /**
  * 6. イベント事業（DemoStage）。全体の約1/3の比重（指示書 1.3）。
  *
  * イベント協賛の募集導線はここに置かない。別LPの担当（指示書 1.3）。
  *
- * 開催情報は prototype.html の記載をそのまま移したもの。
- * 会場の詳細は未確定のため埋めていない。
- *
- * 「なぜやるのか」は代表からの口頭の背景をもとにしている。
- * 在籍人数は「数名」までしか書かない（実績の数字を捏造しない・指示書）。
+ * 前回の数字と写真は「DemoStage in Spring 協賛提案資料（888紹介版）」から。
+ * 数字は参加後アンケート（回答39名）の集計で、会社の実績ではなくイベントの記録。
  */
-const facts: { term: string; detail: string; tbd?: string }[] = [
-  { term: "開催日", detail: "2026年8月2日（日）13:00 – 18:30" },
-  { term: "会場", detail: "大阪市内", tbd: "[要確認]" },
-  { term: "参加費", detail: "学生 無料／社会人 1,000円（閲覧のみ）" },
-  { term: "規模", detail: "出展 約10作品・約30名" },
-  { term: "主催", detail: "株式会社888 × 株式会社ローカルイノベーション" },
-  { term: "ハッシュタグ", detail: "#demo_stage_summer" },
+const stats = [
+  { value: "39", unit: "名", label: "参加学生" },
+  { value: "22", unit: "作品", label: "展示・投票対象" },
+  { value: "16", unit: "校", label: "関西中心／東京・名古屋・千葉からも" },
+  { value: "4.53", unit: "/5", label: "満足度の平均" },
 ];
 
 const program = [
   {
-    n: "01",
-    title: "作品紹介LT",
-    description: "出展者が5分ずつ、自作プロダクトをプレゼンします。",
+    n: "LT",
+    title: "作品のピッチ",
+    description: "自作プロダクトを、学生自身の言葉で発表",
   },
   {
-    n: "02",
-    title: "交流タイム＆作品展示",
-    description: "特設ブースで実機を触りながら、実装の話をします。",
+    n: "展示",
+    title: "実機展示",
+    description: "動くアプリやソースコードを、その場で体験",
   },
   {
-    n: "03",
-    title: "表彰",
-    description: "当日の投票で最優秀賞（賞金5万円）を決定します。",
+    n: "交流",
+    title: "技術ファーストの交流",
+    description: "何をつくったか、どう実装したかを起点にした交流",
   },
+];
+
+const facts = [
+  { term: "前回", detail: "DemoStage in Summer／2026年8月2日（日）大阪市内" },
+  { term: "最優秀賞", detail: "GitHub Planet（参加者投票 1位）" },
+  { term: "企業賞", detail: "EchoCapsule（LOCAL STAGE賞）" },
+  { term: "主催", detail: "株式会社888 × 株式会社ローカルイノベーション" },
+  { term: "次回", detail: "DemoStage in Spring／2027年3月7日（日）大阪市内" },
 ];
 
 export function EventSection() {
@@ -46,41 +49,21 @@ export function EventSection() {
       <div className="wrap">
         <RuledHeading
           title="イベント事業"
-          caption="つくる人が集まる場を、自分たちで開いています"
+          caption="学生エンジニアのためのプロダクト展示イベント"
         />
 
-        {/* なぜやるのか。ここは代表の思いなので吹き出しに入れている。
-            要件定義2.1「DemoStageはイベント実績ではなく技術力の根拠として使う」
-            という位置づけは変えず、その手前に動機を置いた。
-            協賛の募集導線は置かない（指示書1.3・別LPの担当）。 */}
-        <div className="ds__why bubble" {...reveal(1)}>
-          <p className="ds__whyLead">打席に立てない学生が、少なくない。</p>
-          <p className="lede">
-            株式会社888は、昨年まで学生エンジニアだった篠原が代表として設立した会社です。
-            いまも数名の学生エンジニアが在籍していて、関西・東海にルーツを持つメンバーが多く集まっています。
-          </p>
-          <p className="lede">
-            採用も、人と会う機会も、東京に集まります。
-            それ以外の地域にいる学生エンジニアは、力を見せる場所そのものに手が届きにくい。
-            打席に立てないまま終わってしまう人が少なくない、と感じています。
-          </p>
-          <p className="lede">
-            DemoStageは、その打席をこちらで用意するための場です。
-          </p>
-        </div>
-
-        <div className="ds" {...reveal(2)}>
+        <div className="ds" {...reveal(1)}>
           <div className="ds__lead">
             <p className="ds__name">
               DemoStage<span>デモステージ</span>
             </p>
             <p className="lede">
-              関西の学生エンジニアが主役の、自作プロダクトのプレゼンと実機展示に特化したイベントです。
-              株式会社ローカルイノベーションとの共同主催で、第1回を大阪で開催しました。
+              自作プロダクトのピッチと実機展示に特化した、学生エンジニアのためのイベント。
+              株式会社ローカルイノベーションとの共同主催。
             </p>
             <p className="lede">
-              学生が自分の手で動くものを持ち寄り、その場でコードを見せながら話す。
-              そうした場を主催していることが、そのまま私たちの開発力の土台になっています。
+              スライドではなく、動くアプリとソースコードを前に話す場。
+              関西の学生エンジニアが、つくったもので評価される機会として開催。
             </p>
             <div className="ds__actions">
               <a
@@ -102,14 +85,61 @@ export function EventSection() {
             {facts.map((fact) => (
               <div key={fact.term}>
                 <dt>{fact.term}</dt>
-                <dd>
-                  {fact.detail}
-                  {fact.tbd ? <span className="tbd"> {fact.tbd}</span> : null}
-                </dd>
+                <dd>{fact.detail}</dd>
               </div>
             ))}
           </dl>
         </div>
+
+        {/* 前回の様子。集合写真を大きく、表彰の2枚を横に並べる */}
+        <div className="ds__photos" {...reveal(2)}>
+          <figure className="ds__photo ds__photo--main">
+            <img
+              src={asset("/assets/demostage/summer-group.webp")}
+              alt="DemoStage in Summer の参加者の集合写真"
+              width={1280}
+              height={855}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>DemoStage in Summer（2026年8月2日）</figcaption>
+          </figure>
+          <figure className="ds__photo">
+            <img
+              src={asset("/assets/demostage/summer-award-grand.webp")}
+              alt="最優秀賞 GitHub Planet の表彰"
+              width={1280}
+              height={855}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>最優秀賞 GitHub Planet</figcaption>
+          </figure>
+          <figure className="ds__photo">
+            <img
+              src={asset("/assets/demostage/summer-award-sponsor.webp")}
+              alt="企業賞 EchoCapsule の表彰"
+              width={1280}
+              height={855}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>企業賞 EchoCapsule</figcaption>
+          </figure>
+        </div>
+
+        <div className="ds__stats" {...reveal(2)}>
+          {stats.map((s) => (
+            <div key={s.label}>
+              <p className="ds__num">
+                {s.value}
+                <span>{s.unit}</span>
+              </p>
+              <p className="ds__label">{s.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="ds__note">※ 前回の参加後アンケート（回答39名）より</p>
 
         <ul className="ds__prog" {...reveal(3)}>
           {program.map((item) => (

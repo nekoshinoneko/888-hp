@@ -142,7 +142,8 @@ img {
 
 /* --- セクションの器 --- */
 .sec {
-  padding: clamp(60px, 9vw, 112px) 0;
+  /* .wrap と併用するので、左右の余白（padding-inline）は消さない */
+  padding-block: clamp(60px, 9vw, 112px);
 }
 
 .sec__head {

@@ -68,8 +68,7 @@ export const placeholderPosts: Post[] = [
     category: "tech",
     thumb: "/assets/thumbs/thumb-3.svg",
     thumbAlt: "",
-    // [要確認] 未確定#8：ブログの執筆担当
-    author: "[要確認]",
+    author: "株式会社888",
   },
   {
     slug: "founded",

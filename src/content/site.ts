@@ -12,9 +12,13 @@ export const siteConfig = {
   mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? "https://media.888.co.jp",
 
   name: "株式会社888",
-  title: "株式会社888 ｜ 現場の手作業を、AIで減らす。",
+  /** 公式X（「888紹介版」資料の会社概要に記載） */
+  x: "https://x.com/888_inc",
+  /** 代表 篠原 晴哉のX */
+  founderX: "https://x.com/HaruyaShinohara",
+  title: "株式会社888 ｜ システム開発・AI／AWS研修・技術イベント",
   description:
-    "株式会社888は、現場に残る手作業をAIで減らすシステムを開発する会社です。受託開発と自社プロダクト開発、技術イベントの企画運営を行っています。",
+    "株式会社888は、大阪・関西の若手エンジニアによるシステム開発の会社です。業務システムやAIの組み込みなどの受託開発、AWS・AIの研修、学生エンジニア向けイベント DemoStage の主催を行っています。",
 } as const;
 
 /**
@@ -41,26 +45,24 @@ export function mediaUrl(path = "/"): string {
  * 実装順序3で /service・/company などの静的ページができたら差し替える。
  */
 export const navLinks = [
-  { href: "#service", label: "事業" },
+  { href: "#service", label: "開発" },
+  { href: "#training", label: "研修" },
   { href: "#proof", label: "私たちについて" },
   { href: "#event", label: "イベント" },
-  { href: "#media", label: "ブログ" },
 ] as const;
 
 /**
  * 会社概要（フッター）。
- * [要確認] 未確定#1：設立日・所在地・資本金・役員の正式情報は山本さん確認待ち。
- * 確認が取れるまで埋めない。
+ * 「888紹介版」資料（2026年11月）の会社概要に載っている項目だけを出す。
+ * 資本金・正式な所在地は資料に無いので載せない。
  */
-export const companyProfile: { label: string; value: string; tbd?: boolean }[] =
-  [
-    { label: "商号", value: "株式会社888（パチパチパチ）" },
-    { label: "代表取締役", value: "篠原 晴哉" },
-    { label: "設立", value: "[要確認]", tbd: true },
-    { label: "所在地", value: "[要確認]", tbd: true },
-    { label: "資本金", value: "[要確認]", tbd: true },
-    {
-      label: "事業内容",
-      value: "受託開発／自社プロダクト開発／技術イベントの企画運営",
-    },
-  ];
+export const companyProfile: { label: string; value: string }[] = [
+  { label: "商号", value: "株式会社888" },
+  { label: "代表取締役", value: "篠原 晴哉" },
+  { label: "設立", value: "2026年8月" },
+  { label: "拠点", value: "大阪・関西" },
+  {
+    label: "事業内容",
+    value: "システム開発／AI・AWS研修／技術イベントの企画運営",
+  },
+];
