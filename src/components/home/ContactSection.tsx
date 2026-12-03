@@ -1,12 +1,10 @@
-import Link from "next/link";
-
 import { reveal } from "@/components/motion/reveal";
+import { siteConfig } from "@/content/site";
 
 /**
- * 7. お問い合わせ（CTA）
- * CTAは「お問い合わせ」に統一する。「無料トライアル」「今すぐ使う」等は置かない。
- *
- * リンク先の /contact は実装順序5で作る。
+ * 7. お問い合わせ
+ * 問い合わせフォーム（/contact）はまだ動いていないので、リンクしない（代表の指示）。
+ * 当面の窓口は公式Xと代表のX。フォームができたらここに戻す。
  */
 export function ContactSection() {
   return (
@@ -14,18 +12,26 @@ export function ContactSection() {
       <p className="eyebrow" {...reveal()}>
         お問い合わせ
       </p>
-      <h2 {...reveal(1)}>「これ、システムにできますか」から。</h2>
+      <h2 {...reveal(1)}>開発・研修のご相談</h2>
       <p className="lede" {...reveal(2)}>
-        要件が固まっていない段階でも構いません。現場で何に時間がかかっているかを聞かせてください。
+        ご連絡は公式X、または代表 篠原のXまで。要件が固まる前の段階から受付。
       </p>
       <div className="contact__actions" {...reveal(3)}>
-        {/* /contact は実装順序5で作る。next/link にしておくと basePath 配下でも壊れない。
-            ページがまだ無いので、プリフェッチだけ切っておく（404を取りにいかせない） */}
-        <Link className="btn" href="/contact" prefetch={false}>
-          お問い合わせフォーム
-        </Link>
-        <a className="btn btn--ghost" href="#media">
-          技術ブログを見る
+        <a
+          className="btn"
+          href={siteConfig.x}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          公式X（@888_inc）
+        </a>
+        <a
+          className="btn btn--ghost"
+          href={siteConfig.founderX}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          代表 篠原 晴哉のX
         </a>
       </div>
     </section>

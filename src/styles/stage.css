@@ -1,0 +1,539 @@
+/* ===========================================================
+   ステージ（ファーストビュー）
+
+   adoor.inc から持ち込んだのは「仕組み」だけ：
+   スクロールの占有（pin + scrub）/ 触る前から動いている / 縦軸のUI /
+   大字＋広いトラッキング。
+
+   見せ方は漫画にしている。ロゴが吹き出しで、社名は拍手の擬音（パチパチパチ）。
+   会社の言い切りを吹き出しに入れ、背後に集中線を置き、描き文字を添える。
+   漫画の部品そのものは comic.css にある。ここはその組み立て。
+
+   地は白のまま（指示書2.1）。色は3つのまま。イエローは点と淡い下地まで。
+   演出はすべて --p（0→1のスクロール進捗）1本から calc() で導く。
+   =========================================================== */
+
+.stage {
+  /* ScrollStage が毎フレーム上書きする。JSが動かなければ 0 のまま＝静止した完成形 */
+  --p: 0;
+  position: relative;
+  height: var(--stage-scroll);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* pin。GSAP の pin ではなく position:sticky。JSを1行も使わない。
+
+   ヘッダーは sticky で流れの中にいるので、top:0 / height:100dvh にすると
+   ステージ全体がヘッダーの高さぶん下にずれ、下端（SCROLLの促し）が
+   画面外に出る。ヘッダーの下の実効ビューポートに合わせる。 */
+.stage__pin {
+  position: sticky;
+  top: calc(var(--head-h) + 1px);
+  height: calc(100vh - var(--head-h) - 1px);
+  height: calc(100dvh - var(--head-h) - 1px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+/* ---------- 集中線 ----------
+   comic.css の .focus をここで動かす。
+   トンネルの速度線を兼ねるので、進んでいるあいだは消さずに少し強める。 */
+.stage .focus {
+  z-index: 0;
+  transform-origin: 50% 46%;
+  scale: calc(1 + var(--p) * 0.5);
+  /* 進むほど濃くする。吹き出しが着地する瞬間が一番強い */
+  opacity: calc(0.09 + var(--p) * 0.09);
+}
+
+/* ---------- 奥行きのトンネル ----------
+   漫画のコマ割りを奥行きに置き換えたもの。
+   コマが奥に等間隔で待っていて、スクロールで手前へ流れてくる。 */
+.corridor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: var(--corridor-perspective);
+  perspective-origin: 50% 46%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.koma {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: clamp(190px, 33vmin, 400px);
+
+  /* 奥に等間隔で置き、--p で手前に引き寄せる。
+     --koma-start のぶん全体を奥へ下げてあるので、読み込んだ直後は1枚も見えない。 */
+  --z: calc(
+    (var(--koma-start) + var(--i) * var(--koma-gap)) * -1 +
+      (var(--p) * var(--koma-travel))
+  );
+
+  /* min() でカメラ面より手前に行かせない。ここを外すと投影倍率が発散する。
+     横ずれは vw、縦ずれは vh で持つ。px で持つと、広い画面では中央に寄って
+     トンネルに見えず、狭い画面では画面外に出て読めなくなる。 */
+  transform: translate3d(
+      calc(-50% + var(--x) * 1vw),
+      calc(-50% + var(--y) * 1vh),
+      calc(min(var(--z), var(--koma-znear)) * 1px)
+    )
+    rotate(calc(var(--r) * 1deg));
+
+  /* 遠くでは薄く、手前を通り過ぎるときに抜ける。
+     どちらの側も上限に達する前に消えきるので、潰れる様子は見えない。 */
+  opacity: clamp(
+    0,
+    min(
+      calc((var(--koma-znear) - var(--z)) / var(--koma-fade)),
+      calc((var(--z) + var(--koma-far)) / var(--koma-farfade))
+    ),
+    1
+  );
+}
+
+/* コマ枠そのもの。comic.css の .panel-comic と同じ語彙 */
+.koma__frame {
+  background: var(--paper);
+  border: var(--ink-w) solid var(--ink);
+  border-radius: var(--panel-r);
+  box-shadow: var(--panel-off) var(--panel-off) 0 var(--ink);
+  overflow: hidden;
+}
+
+/* 写真の枠。まだ写真が無いので、何を入れるかを書いた枠を置いている。
+   [要確認] 未確定#7／要件定義8「必要な素材」：代表・メンバーの顔写真、
+   DemoStage当日の写真、（あれば）オフィス写真。届いたら差し替える。 */
+.koma__slot {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 14px;
+  text-align: center;
+  border-bottom: var(--ink-w) solid var(--ink);
+  /* 網点を敷いて、空枠ではなく「これから写真が入る面」に見せる */
+  background-color: var(--paper-2);
+  background-image: radial-gradient(
+    var(--tone-dot) var(--tone-r),
+    transparent calc(var(--tone-r) + 0.4px)
+  );
+  background-size: var(--tone-gap) var(--tone-gap);
+}
+
+.koma__slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.koma__what {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.koma__todo {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: var(--accent-soft);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+/* コマのセリフ。短く1行だけ。実績の数字は書かない */
+.koma__cap {
+  padding: 12px 14px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.koma__cap small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+
+/* ---------- 見出し ----------
+   トンネルを抜けたあとに「だん」と着地する。
+   --land は 0→1 の着地進捗。子（吹き出し・描き文字）もこれを読む。
+
+   会社の言い切りを最後に持ってきているぶん、
+   最初の数秒で「何の会社か」を伝えるのはヘッダーのロゴと
+   コマのセリフが担う。h1 は DOM の先頭にあるので、
+   読み上げとクローラには最初から届く。 */
+.stage__copy {
+  --land: clamp(0, calc((var(--p) - var(--land-at)) * var(--land-span)), 1);
+
+  position: relative;
+  grid-area: 1 / 1;
+  z-index: 3;
+  width: 100%;
+  max-width: min(880px, var(--wrap));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  text-align: center;
+  opacity: var(--land);
+  transform: translateY(calc((1 - var(--land)) * 30px));
+}
+
+/* ---------- 締めのロゴ ----------
+   トンネルを抜けた先で公式ロゴを大きく出す。
+   ロゴ自体が吹き出しなので、外側をさらに吹き出しで囲うと入れ子になる。
+   ここはロゴ1つで受ける。
+
+   影・グラデーション・縁取りは足さない。縦横比も変えない（指示書）。
+   大きさは高さではなく幅で決め、height:auto で 624:260 を保つ。 */
+.stage__logo {
+  width: min(560px, 78vw);
+  height: auto;
+  margin: 0 auto clamp(22px, 3.6vw, 40px);
+  /* 少し大きい状態から等倍まで詰める。判子を押したときの止まり方 */
+  scale: calc(1.18 - var(--land) * 0.18);
+}
+
+.stage__eyebrow {
+  font-size: clamp(10px, 1.1vw, 12px);
+  letter-spacing: 0.42em;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin: 0 0 clamp(18px, 3vw, 28px);
+  /* letter-spacing が末尾にも入るぶんを戻して、光学的に中央へ寄せる */
+  text-indent: 0.42em;
+}
+
+.stage__h1 {
+  font-size: clamp(23px, 4.4vw, 46px);
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.stage__h1 span {
+  display: block;
+}
+
+.stage__lede {
+  margin-top: clamp(20px, 3.4vw, 34px);
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+
+/* ---------- スクロールを促す ---------- */
+.stage__hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(20px, 4vh, 40px);
+  translate: -50% 0;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  font-weight: 700;
+  color: var(--ink-2);
+  /* 読み込み直後はコマも見出しも出ていないので、ここが唯一の手がかりになる。
+     動き出したら早めに引く */
+  opacity: clamp(0, calc(1 - var(--p) * 6), 1);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-indent: 0.32em;
+}
+
+.stage__hintLine {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(to bottom, var(--ink-3), rgba(255, 255, 255, 0));
+  animation: hint-fall 2.2s var(--ease-inout, ease-in-out) infinite;
+  transform-origin: top;
+}
+
+@keyframes hint-fall {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1) translateY(44px);
+    opacity: 0;
+  }
+}
+
+/* ---------- マーキー ----------
+   adoor の infiniteslide の代わり。CSSだけで流す。
+   帯は既存のセクション帯（.claim / .media / .event）と同じ --paper-2 にして、
+   ページ全体のリズムから外れないようにする。 */
+.marquee {
+  background: var(--paper-2);
+  color: var(--ink);
+  overflow: hidden;
+  padding: clamp(14px, 2.4vw, 22px) 0;
+  border-block: 1px solid var(--line);
+  /* 端を落として、切れているのではなく流れていると見せる */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-run var(--marquee-duration) linear infinite;
+}
+
+.marquee__group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+  padding-inline: clamp(20px, 3vw, 40px);
+  font-size: clamp(13px, 1.5vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+/* 区切りの点。ここもイエローは点でだけ */
+.marquee__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+@keyframes marquee-run {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- 縦軸のUI ----------
+   期待される横軸を外すと「手が込んでいる」信号になる、というだけの部品。
+   これが無くても導線は成立する（ヘッダーのCTAが本線）。
+   1080px以下では出さない。狭い画面では本文を削るほうが損。 */
+
+.rail-contact {
+  display: none;
+}
+
+.rail-progress {
+  display: none;
+}
+
+@media (min-width: 1080px) {
+  .rail-contact {
+    display: block;
+    position: fixed;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 40;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    padding: 22px 12px;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    border-radius: 8px 0 0 8px;
+    transition: background 0.2s var(--ease-out, ease), translate 0.2s
+        var(--ease-out, ease);
+  }
+
+  .rail-contact:hover,
+  .rail-contact:focus-visible {
+    background: var(--ink-2);
+    translate: -3px -50%;
+  }
+
+  /* 点だけがイエロー。文字は白のまま */
+  .rail-contact::before {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 auto 12px;
+  }
+
+  .rail-progress {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    z-index: 40;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  .rail-progress__bar {
+    width: 100%;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: top;
+    transform: scaleY(var(--scroll-progress, 0));
+  }
+
+  .rail-progress__dot {
+    position: absolute;
+    left: -2px;
+    top: calc(var(--scroll-progress, 0) * 100%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    translate: 0 -50%;
+  }
+}
+
+/* ---------- 打ち消し ----------
+   JS無効：スクロールで動かす部分が効かないので、高さを持たせない。
+   見出しは --p:0 の時点で読める状態なので、そのまま静止画として成立する。 */
+.no-js .stage {
+  height: auto;
+}
+
+.no-js .stage__pin {
+  position: static;
+  height: auto;
+  min-height: 68vh;
+  padding-block: clamp(72px, 14vh, 160px);
+}
+
+.no-js .stage__hint {
+  display: none;
+}
+
+/* トンネルは奥行きで見せるものなので、スクロールが効かないなら
+   素直にコマを並べる。写真枠の情報は残る。 */
+.no-js .corridor,
+.no-js .koma {
+  position: static;
+  perspective: none;
+  transform: none;
+  opacity: 1;
+  width: auto;
+}
+
+.no-js .corridor {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(216px, 1fr));
+  padding: clamp(28px, 6vw, 56px) var(--gutter) 0;
+  pointer-events: auto;
+}
+
+.no-js .marquee__track {
+  animation: none;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+/* prefers-reduced-motion：動くものを全部止める。
+   止めた結果として何かが消えないよう、位置と不透明度は明示的に戻す。 */
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    height: auto;
+  }
+
+  .stage__pin {
+    position: static;
+    height: auto;
+    min-height: 68vh;
+    padding-block: clamp(72px, 14vh, 160px);
+  }
+
+  /* 促しは飾りなので出さない。集中線・吹き出し・描き文字は絵として残し、
+     動きだけを止める（消すと漫画の雰囲気そのものが無くなるため） */
+  .stage__hint {
+    display: none;
+  }
+
+  .stage .focus {
+    scale: 1;
+    opacity: 0.1;
+  }
+
+  /* 奥行きの移動そのものが演出なので、平面に並べ直す。
+     コマも写真枠も消さない（漫画の見せ方と、何を撮るかの情報が本体） */
+  .corridor,
+  .koma {
+    position: static;
+    perspective: none;
+    transform: none;
+    opacity: 1;
+    width: auto;
+  }
+
+  .corridor {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(216px, 1fr));
+    padding: clamp(28px, 6vw, 56px) var(--gutter) 0;
+    pointer-events: auto;
+  }
+
+  .stage__hintLine {
+    animation: none;
+  }
+
+  .stage__copy {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stage__logo {
+    scale: 1;
+  }
+
+  .marquee__track {
+    animation: none;
+    /* 止めたときに端が切れて読めなくならないよう折り返す */
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .marquee {
+    mask-image: none;
+  }
+}

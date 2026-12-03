@@ -154,6 +154,14 @@
     display: none;
   }
 
+  .hero__logo,
+  .hero__spark,
+  .hero__tag {
+    animation: none;
+    opacity: 1;
+    clip-path: none;
+  }
+
   .shine,
   .shine.is-shining {
     animation: none;

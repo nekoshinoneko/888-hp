@@ -1,34 +1,26 @@
-import { reveal } from "@/components/motion/reveal";
+import { Logo888 } from "@/components/brand/Logo888";
 
 /**
  * 1. ファーストビュー
- * ビジョンを語る言葉で事業を言い切る。抽象コピーで終わらせない（指示書 1.3）。
  *
- * 見出しには .shine（光の帯／指示書 3.2）。is-shining はここに直接書く。
- * JSで後から付けない。fill-mode:both なので JS が動かなくても文字は読める状態で止まる。
+ * 社名がアニメーションで出てくるだけ。
+ * ロゴを左から描き出し、中央の8を点灯させてから、事業を出す。
+ * 社名の読み（カタカナ）は出さない（代表の指示）。
+ * 動きはすべて CSS（home.css の .hero__*）。JSは使わない。
+ *
+ * 以前の野球のコマ送り＋漫画のトンネル（HeroStage / HeroPitch）と、
+ * 全画面の幕（Opening）は外した（2026年12月、代表の指示）。
+ * ロゴは Logo888（01_横長.svg の写し）。影・縁取りを足さず、縦横比も変えない。
  */
 export function Hero() {
   return (
     <section className="hero wrap">
-      <p className="eyebrow" {...reveal(0)}>
-        SYSTEM DEVELOPMENT
-      </p>
-
-      <h1>
-        <span className="shine is-shining">現場の手作業を、</span>
-        <br />
-        <span className="shine is-shining shine--d1">AIで減らす。</span>
+      {/* ロゴ自体に「株式会社888」と書いてあるので、見出しはロゴにする。
+          読み上げはロゴの aria-label（株式会社888）が持つ */}
+      <h1 className="hero__title">
+        <Logo888 className="hero__logo" sparkClassName="hero__spark" />
       </h1>
-
-      <p className="lede" {...reveal(1)}>
-        紙とExcelで回っている業務は、まだいくらでもあります。
-        <br />
-        株式会社888は、その現場に入って動くシステムをつくる開発会社です。
-      </p>
-
-      <p className="hero__slogan" {...reveal(2)}>
-        <b>すべてのステークホルダーから拍手をもらえる会社に。</b>
-      </p>
+      <p className="hero__tag">システム開発／AWS・AI研修／DemoStage</p>
     </section>
   );
 }
