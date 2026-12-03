@@ -55,15 +55,19 @@ export function Claim() {
         </p>
       </div>
 
-      <div className="fields fields--6">
+      {/* 枠とバッジをやめ、罫線で区切る目次の形（2026年12月、デザイン案A）。
+          番号は細いグレーの数字。イエローは使わない */}
+      <ol className="index">
         {kinds.map((kind, i) => (
-          <div className="field" key={kind.n} {...reveal(i % 3)}>
-            <span className="field__n">{kind.n}</span>
-            <p className="field__t">{kind.title}</p>
-            <p className="field__d">{kind.description}</p>
-          </div>
+          <li className="index__row" key={kind.n} {...reveal(i % 3)}>
+            <span className="index__n" aria-hidden="true">
+              {kind.n}
+            </span>
+            <p className="index__t">{kind.title}</p>
+            <p className="index__d">{kind.description}</p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

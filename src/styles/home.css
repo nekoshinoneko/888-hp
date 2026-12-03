@@ -119,7 +119,7 @@
   gap: 14px;
 }
 
-/* 開発の種類・研修の中身をコマとして並べる。太い輪郭＋硬いオフセット影 */
+/* 研修の中身をコマとして並べる。太い輪郭＋硬いオフセット影 */
 .field {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -151,6 +151,44 @@
 
 .field__d {
   grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* ---------- 2. システム開発：目次の形 ----------
+   枠をやめて罫線で区切る。上は太線、項目のあいだは細い罫線。
+   番号は細い大きなグレーの数字で、バッジにしない。イエローは使わない。 */
+.index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.index__row {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+.index__n {
+  grid-row: span 2;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.index__t {
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 800;
+}
+
+.index__d {
   color: var(--ink-2);
   font-size: 15px;
 }
@@ -313,13 +351,9 @@
 }
 
 /* ---------- 6. イベント事業（DemoStage） ---------- */
+/* 網点はやめて、グレーの無地の帯と上下の太線だけ（2026年12月、デザイン案A） */
 .event {
-  background-color: var(--paper-2);
-  background-image: radial-gradient(
-    var(--tone-dot) var(--tone-r),
-    transparent calc(var(--tone-r) + 0.4px)
-  );
-  background-size: var(--tone-gap) var(--tone-gap);
+  background: var(--paper-2);
   padding: clamp(52px, 8vw, 88px) 0;
   border-block: var(--ink-w) solid var(--ink);
 }
@@ -559,6 +593,12 @@
 
   .fields {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* 目次は2段組み。上の太線は .index が持つ */
+  .index {
+    columns: 2;
+    column-gap: 48px;
   }
 
   .ds__photos {
